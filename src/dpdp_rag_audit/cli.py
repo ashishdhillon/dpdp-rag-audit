@@ -38,6 +38,7 @@ def build_parser() -> argparse.ArgumentParser:
     scan_parser.add_argument("target", nargs="?", default="", help="File path or directory path to scan")
     scan_parser.add_argument("--demo", action="store_true", help="Run scan on built-in demo RAG corpus")
     scan_parser.add_argument("--format", choices=["table", "markdown", "json"], default="table", help="Output format")
+    scan_parser.add_argument("-o", "--output", help="Write audit report to specified file path")
 
     # redact
     redact_parser = subparsers.add_parser("redact", help="Sanitize and mask Indian identifiers in a file")
@@ -52,6 +53,7 @@ def build_parser() -> argparse.ArgumentParser:
     db_parser.add_argument("--text-col", default="document", help="Column holding document chunk text (default: document)")
     db_parser.add_argument("--meta-col", default="metadata", help="Column holding JSON metadata string (default: metadata)")
     db_parser.add_argument("--format", choices=["table", "markdown", "json"], default="table", help="Output format")
+    db_parser.add_argument("-o", "--output", help="Write audit report to specified file path")
 
     return parser
 
@@ -80,11 +82,17 @@ def handle_scan(args: argparse.Namespace) -> int:
         report = scanner.scan_corpus(items)
 
     if args.format == "json":
-        print(json.dumps(report.to_dict(), indent=2))
+        rendered = json.dumps(report.to_dict(), indent=2)
     elif args.format == "markdown":
-        print(format_markdown(report))
+        rendered = format_markdown(report)
     else:
-        print(format_table(report))
+        rendered = format_table(report)
+
+    if getattr(args, "output", None):
+        Path(args.output).write_text(rendered + "\n", encoding="utf-8")
+        print(f"Audit report saved to {args.output}")
+    else:
+        print(rendered)
 
     return 1 if report.status == "NON_COMPLIANT" else 0
 
@@ -126,11 +134,17 @@ def handle_scan_db(args: argparse.Namespace) -> int:
     report = scanner.scan_corpus(items)
 
     if args.format == "json":
-        print(json.dumps(report.to_dict(), indent=2))
+        rendered = json.dumps(report.to_dict(), indent=2)
     elif args.format == "markdown":
-        print(format_markdown(report))
+        rendered = format_markdown(report)
     else:
-        print(format_table(report))
+        rendered = format_table(report)
+
+    if getattr(args, "output", None):
+        Path(args.output).write_text(rendered + "\n", encoding="utf-8")
+        print(f"Audit report saved to {args.output}")
+    else:
+        print(rendered)
 
     return 1 if report.status == "NON_COMPLIANT" else 0
 
