@@ -51,6 +51,16 @@ dpdp-rag-audit redact raw_kb.md -o clean_kb.md
 
 ---
 
+## DPDP Act 2023 & GDPR Control Mapping
+
+| Capability | Rule / Check | Regulatory Alignment |
+| :--- | :--- | :--- |
+| **Aadhaar (Verhoeff-checked)** | `DPDP-ID-01` | DPDP Act Sec. 4 & 8 (data minimization & accuracy) |
+| **PAN / GSTIN / Passport / DL / Voter ID / UPI / Mobile** | `DPDP-ID-02` .. `DPDP-ID-08` | DPDP Act Sec. 4 & GDPR Art. 5(1)(c) (PII minimization) |
+| **Chunk Metadata Consent & Purpose** | `consent_verified`, `purpose` | DPDP Act Sec. 6 (verifiable consent & purpose limitation) |
+| **Pre-Ingestion Redactor** | `dpdp-rag-audit redact` | GDPR Art. 17 & 25 (privacy by design / de-identification) |
+| **SQLite Vector Store Audit** | `dpdp-rag-audit scan-db` | DPDP Act Sec. 8(5) (reasonable security safeguards) |
+
 ## Sample Audit Output
 
 ```
